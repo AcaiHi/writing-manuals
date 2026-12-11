@@ -7,7 +7,8 @@ description: >
   每頁空白量測與圖前行號定位。當使用者說「寫使用手冊」「寫使用說明書」「結案手冊」「依截圖寫操作說明」
   「Word 手冊」「手冊排版」「手冊目錄頁碼」「手冊有幾頁空白」，或要為已完成的系統產出可交付的
   docx / pdf 手冊時使用。跨平台皆可零依賴產出 docx 與執行檢查；Windows 搭配 Microsoft Word
-  可經單次 Word COM 會話量測目錄頁碼並匯出內嵌字型 PDF。
+  可經單次 Word COM 會話量測目錄頁碼並匯出內嵌字型 PDF。邊界：碩士論文排版請用 writing-thesis；
+  系統截圖拍攝請用 capturing-journeys；單純既有 .docx 轉 .pdf 或一般檔案格式轉換不適用。
 ---
 
 # writing-manuals
