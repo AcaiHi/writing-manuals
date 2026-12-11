@@ -4,6 +4,16 @@
 
 ---
 
+## [2.0.1] - 2026-12-11
+
+依據無記憶 Fresh Eval 實測回饋修補反引號內嵌等號與 `==重點==` 互動邊界，並補齊負觸發與文件殘留對齊（#9、#10）。
+
+### Fixed
+- **隔離反引號與 `==重點==` 配對（`internal/ooxml`）**：重寫 `splitInlineHighlight()`，先跳過配對反引號 `` `...` `` 區段再配對非程式碼區段的 `==...==`，徹底修正同段落多個反引號含 `==`（如 `` `status == 1` 或 `a == b` ``）時跨反引號誤高亮並殘留反引號的邊界 Bug，同步套用於 `cleanCellLine()` 並補齊回歸測試。
+- **補齊負觸發邊界與文件殘留同步**：於 `SKILL.md` frontmatter `description` 明確區分 `writing-thesis`（碩士論文）、`capturing-journeys`（系統截圖）與純 `.docx` 轉 `.pdf`；清除 `reference/{pipeline,chapter-syntax,figures,workflow,writing}.md` 殘留的舊版 Python 腳本指令字眼，統一對齊 `wumanual`。
+
+---
+
 ## [2.0.0] - 2026-12-11
 
 **Go 核心引擎大重構（`wumanual`）與開源作品化升級**：將核心檢查、純 OOXML 組裝與空白分析重寫為零外部依賴的原生 Go 單一執行檔，並將 Windows Word COM 橋接壓縮為單次會話，同步補齊雙語文件、雙語 `actflow` 架構圖、回歸測試與 4 平台自動化 Release（#3、#4、#5、#6、#7）。

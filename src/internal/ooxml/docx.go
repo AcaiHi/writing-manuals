@@ -37,7 +37,6 @@ const (
 )
 
 var (
-	highlightSplitRe = regexp.MustCompile(`==([^=\n]+)==`)
 	calloutAlertRe   = regexp.MustCompile(`^(注意[：:])(.*)$`)
 	faqRe            = regexp.MustCompile(`^(問|答)：(.*)$`)
 	modernTokenRe    = regexp.MustCompile(`[A-Za-z0-9_.~:@!$&'()*+,;=%]+|[^!-~\s]`)
@@ -206,21 +205,62 @@ func (b *builder) writeRun(buf *bytes.Buffer, text string, sizePt float64, bold 
 	fmt.Fprintf(buf, `<w:t xml:space="preserve">%s</w:t></w:r>`, xmlEsc(text))
 }
 
+type inlineSegment struct {
+	text        string
+	highlighted bool
+}
+
+// splitInlineHighlight pairs "==" markers ONLY outside paired backtick (`...`) spans.
+// This guarantees code spans like "`status == 1` 或 `a == b`" never trigger cross-backtick highlights.
+func splitInlineHighlight(text string) []inlineSegment {
+	var markers []int
+	for i := 0; i < len(text); {
+		if text[i] == '`' {
+			end := strings.IndexByte(text[i+1:], '`')
+			if end >= 0 {
+				i = i + 1 + end + 1
+				continue
+			}
+		}
+		if i+1 < len(text) && text[i] == '=' && text[i+1] == '=' {
+			markers = append(markers, i)
+			i += 2
+			continue
+		}
+		i++
+	}
+	pairs := len(markers) / 2
+	if pairs == 0 {
+		return []inlineSegment{{text: text, highlighted: false}}
+	}
+	var out []inlineSegment
+	pos := 0
+	for p := 0; p < pairs; p++ {
+		openPos := markers[p*2]
+		closePos := markers[p*2+1]
+		if openPos > pos {
+			out = append(out, inlineSegment{text: text[pos:openPos], highlighted: false})
+		}
+		if closePos > openPos+2 {
+			out = append(out, inlineSegment{text: text[openPos+2 : closePos], highlighted: true})
+		}
+		pos = closePos + 2
+	}
+	if pos < len(text) {
+		out = append(out, inlineSegment{text: text[pos:], highlighted: false})
+	}
+	return out
+}
+
 func (b *builder) writeInlineSpans(buf *bytes.Buffer, text string, sizePt float64, baseBold bool, rgb string) {
 	if b.style.HighlightUnderlineColor != "" && strings.Contains(text, "==") {
-		locs := highlightSplitRe.FindAllStringSubmatchIndex(text, -1)
-		pos := 0
-		for _, loc := range locs {
-			if loc[0] > pos {
-				b.writeBacktickStripped(buf, text[pos:loc[0]], sizePt, baseBold, rgb, "")
+		for _, seg := range splitInlineHighlight(text) {
+			if seg.highlighted {
+				bd := baseBold || b.style.HighlightBold
+				b.writeBacktickStripped(buf, seg.text, sizePt, bd, rgb, b.style.HighlightUnderlineColor)
+			} else {
+				b.writeBacktickStripped(buf, seg.text, sizePt, baseBold, rgb, "")
 			}
-			inner := text[loc[2]:loc[3]]
-			bd := baseBold || b.style.HighlightBold
-			b.writeBacktickStripped(buf, inner, sizePt, bd, rgb, b.style.HighlightUnderlineColor)
-			pos = loc[1]
-		}
-		if pos < len(text) {
-			b.writeBacktickStripped(buf, text[pos:], sizePt, baseBold, rgb, "")
 		}
 		return
 	}
@@ -549,11 +589,14 @@ func textWidth(s string) float64 {
 }
 
 func (b *builder) cleanCellLine(s string) string {
-	s = strings.ReplaceAll(s, "`", "")
 	if b.style.HighlightUnderlineColor != "" && strings.Contains(s, "==") {
-		s = highlightSplitRe.ReplaceAllString(s, "$1")
+		var sb strings.Builder
+		for _, seg := range splitInlineHighlight(s) {
+			sb.WriteString(stripBackticks(seg.text))
+		}
+		return sb.String()
 	}
-	return s
+	return stripBackticks(s)
 }
 
 func (b *builder) columnWidths(rows [][]string, total int) []int {

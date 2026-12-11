@@ -1,6 +1,6 @@
 {
   "skill": "writing-manuals",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "date": "2026-12-11",
   "environment": {
     "os": "windows/amd64",
@@ -34,6 +34,15 @@
       "eval_method": "Regression & Edge Tests",
       "baseline_result": "僅輸出空白頁碼與所屬章名，需人工翻 PDF 找下頁圖號與逐條人工對目錄頁碼",
       "candidate_result": "PASS（實測精準輸出 `建議補字位置: 01-登入.md:5（圖 1.1 之前一段）`；刻意竄改目錄頁碼 p9 vs p4 時 --verify 精準攔截回傳非零退出碼）",
+      "decision": "SHIP"
+    },
+    {
+      "id": "H4-FreshEval-Fix",
+      "type": "Fix + Guard",
+      "summary": "修復無記憶 Fresh Eval 揭露之同段落多反引號含 == 跨反引號誤高亮 Bug、補齊 SKILL.md 負觸發邊界並清完 reference 舊 Python 指令殘留",
+      "eval_method": "Regression & Fresh Eval Re-verification",
+      "baseline_result": "FAIL（同段落 `` `status == 1` 或 `a == b` `` 被跨反引號誤高亮且殘留反引號；frontmatter 缺負觸發條款）",
+      "candidate_result": "PASS（新增 TestWriteInlineSpansMultipleBackticksWithEquals 覆蓋 3 種混合反引號場景全綠；SKILL.md 負觸發與全 reference/ 已同步對齊 wumanual）",
       "decision": "SHIP"
     }
   ],

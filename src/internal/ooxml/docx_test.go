@@ -228,6 +228,53 @@ func TestBuildDOCXClassicTableAndPreflightErrors(t *testing.T) {
 	}
 }
 
+func TestWriteInlineSpansMultipleBackticksWithEquals(t *testing.T) {
+	dir := t.TempDir()
+	chDir := filepath.Join(dir, "chapters")
+	_ = os.MkdirAll(chDir, 0o755)
+
+	ch0 := filepath.Join(chDir, "00-前言.md")
+	_ = os.WriteFile(ch0, []byte(strings.Join([]string{
+		"# 前言",
+		"",
+		"純程式碼條件 `status == 1` 或 `a == b` 不可觸發螢光筆。",
+		"",
+		"混用情境：`status == 1` 時請務必 ==先核對欄位== 再確認 `a == b`。",
+		"",
+		"高亮內含程式碼：==條件 `x == 1` 必須成立==。",
+	}, "\n")+"\n"), 0o644)
+
+	cfg := config.DefaultConfig()
+	cfg.BaseDir = dir
+	style := config.DefaultStyle()
+	style.HighlightUnderlineColor = "F4B400"
+	style.HighlightBold = true
+
+	outDocx := filepath.Join(dir, "backtick-eq.docx")
+	if _, err := BuildDOCX(outDocx, cfg, style, []string{ch0}, nil); err != nil {
+		t.Fatalf("BuildDOCX failed: %v", err)
+	}
+	docXML := readZipPart(t, outDocx, "word/document.xml")
+
+	// Backticks must all be stripped cleanly, never leaked into document.xml
+	if strings.Contains(docXML, "`") {
+		t.Errorf("document.xml leaked backticks:\n%s", docXML)
+	}
+	// Exactly 2 highlighted runs: "先核對欄位" and "條件 x == 1 必須成立"
+	if got := strings.Count(docXML, `<w:u w:val="thick" w:color="F4B400"/>`); got != 2 {
+		t.Errorf("thick F4B400 underline count = %d, want 2", got)
+	}
+	for _, want := range []string{
+		`純程式碼條件 status == 1 或 a == b 不可觸發螢光筆。`,
+		`>先核對欄位</w:t>`,
+		`>條件 x == 1 必須成立</w:t>`,
+	} {
+		if !strings.Contains(docXML, want) {
+			t.Errorf("document.xml missing expected rendered text %q", want)
+		}
+	}
+}
+
 func BenchmarkBuildDOCX(b *testing.B) {
 	dir := b.TempDir()
 	chDir := filepath.Join(dir, "chapters")

@@ -48,7 +48,7 @@
 
 - 多筆以「；」分隔，網址只含 ASCII 字元，所以「；」「，」會結束網址。
 - 只標註有實際出現在圖裡、且授權要求標示的照片（例如 CC BY）；CC0 與公有領域不需要。
-- 設定檔的 `photoCredits` 指向來源清單，`check_manual.py` 會逐筆核對。
+- 設定檔的 `photoCredits` 指向來源清單，`wumanual check` 會逐筆核對。
 
 ## 動筆前先檢查圖上的內容
 
@@ -65,7 +65,7 @@
 - 每張圖：檔名、圖名、放在哪一章哪一節。
 - **已知程式事實**：寫手冊時以此為準的系統行為（例如某個操作沒有確認對話框、某些欄位唯讀、錯誤訊息的原文）。
 
-欄位格式（恰好 8 欄的表格）見 [chapter-syntax.md](chapter-syntax.md) 最後的「選用檢查」一節，範本是 `templates/figure-plan.md`。設定檔的 `figurePlan` 指向它，`check_manual.py` 會核對章節裡的圖號、圖說與引用是否與計畫一致。
+欄位格式（恰好 8 欄的表格）見 [chapter-syntax.md](chapter-syntax.md) 最後的「選用檢查」一節，範本是 `templates/figure-plan.md`。設定檔的 `figurePlan` 指向它，`wumanual check` 會核對章節裡的圖號、圖說與引用是否與計畫一致。
 
 ## 與截圖清單的對應
 
