@@ -96,11 +96,31 @@ def blank_runs(rows_blank):
     return runs
 
 
-def measure_page(page, dpi, gap_cm):
+def load_style_metrics(style_path):
+    """Read marginCm, bodySize, lineSpacing from optional manual.style.json."""
+    margin_cm = MARGIN_CM
+    chars_per_cm = CHARS_PER_CM
+    if style_path and style_path.is_file():
+        try:
+            data = json.loads(style_path.read_text(encoding="utf-8-sig"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
+            fail(f"樣式檔 {style_path} 不是有效的 JSON：{e}")
+        if isinstance(data, dict):
+            if data.get("marginCm") is not None:
+                margin_cm = float(data["marginCm"])
+            body_pt = float(data.get("bodySize") or 11)
+            line_sp = float(data.get("lineSpacing") or 1.0)
+            # Baseline: 11 pt, single spacing (1.0) -> 60 CJK chars per cm
+            if body_pt > 0 and line_sp > 0:
+                chars_per_cm = max(1, int(round(CHARS_PER_CM * (11.0 / body_pt) * (11.0 / body_pt) / line_sp)))
+    return margin_cm, chars_per_cm
+
+
+def measure_page(page, dpi, gap_cm, margin_cm=MARGIN_CM, chars_per_cm=CHARS_PER_CM):
     pt_per_cm = 72 / 2.54
     scale = dpi / 72
-    top = int(MARGIN_CM * pt_per_cm * scale)
-    bottom = int((page.rect.height - MARGIN_CM * pt_per_cm) * scale)
+    top = int(margin_cm * pt_per_cm * scale)
+    bottom = int((page.rect.height - margin_cm * pt_per_cm) * scale)
     pix = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY, alpha=False)
     data, stride = pix.samples, pix.stride
     rows = [min(data[y * stride:(y + 1) * stride]) >= WHITE for y in range(top, min(bottom, pix.height))]
@@ -114,7 +134,7 @@ def measure_page(page, dpi, gap_cm):
     trail_cm, gaps_cm = trail * cm_per_px, gaps * cm_per_px
     blank_cm = trail_cm + gaps_cm
     return {"trail_cm": round(trail_cm, 2), "gaps_cm": round(gaps_cm, 2), "blank_cm": round(blank_cm, 2),
-            "blank_pct": round(100 * blank_cm / height_cm, 1), "chars": int(blank_cm * CHARS_PER_CM)}
+            "blank_pct": round(100 * blank_cm / height_cm, 1), "chars": int(blank_cm * chars_per_cm)}
 
 
 def resolve_inputs(args):
@@ -148,6 +168,7 @@ def main():
     ap = argparse.ArgumentParser(description="說明書 PDF 每頁空白量報告")
     ap.add_argument("pdf", nargs="?", type=Path, help="PDF 路徑（預設由設定檔推得）")
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="設定檔（預設 docs/manual/manual.config.json）")
+    ap.add_argument("--style", type=Path, help="樣式檔（預設為設定檔同資料夾的 manual.style.json）")
     ap.add_argument("--threshold", type=float, default=10.0, help="空白比例門檻 %%（預設 10）")
     ap.add_argument("--gap-cm", type=float, default=1.2, help="內部空白至少此高度才計入（預設 1.2）")
     ap.add_argument("--dpi", type=int, default=50, help="轉圖解析度（預設 50）")
@@ -164,6 +185,8 @@ def main():
     pymupdf = _m
 
     pdf, chapters = resolve_inputs(args)
+    style_path = args.style if args.style else (args.config.resolve().parent / "manual.style.json" if args.config.is_file() else None)
+    margin_cm, chars_per_cm = load_style_metrics(style_path)
     if not pdf.is_file():
         fail(f"找不到 PDF {pdf}（請先以 build_manual.py 產生，或直接指定 PDF 路徑）")
     try:
@@ -179,7 +202,7 @@ def main():
         heads = [titles[squash(ln)] for ln in page.get_text().splitlines() if squash(ln) in titles]
         if heads:
             chapter = heads[-1]
-        m = measure_page(page, args.dpi, args.gap_cm)
+        m = measure_page(page, args.dpi, args.gap_cm, margin_cm=margin_cm, chars_per_cm=chars_per_cm)
         m.update(page=n, chapter=chapter, starts=heads, last=(n == len(doc)))
         pages.append(m)
 
@@ -187,7 +210,7 @@ def main():
     over = [m for m in counted if m["blank_pct"] > args.threshold]
     summary = {
         "pdf": str(pdf), "pages": len(doc), "first_body_page": start, "threshold_pct": args.threshold,
-        "gap_cm": args.gap_cm, "chars_per_cm": CHARS_PER_CM,
+        "gap_cm": args.gap_cm, "margin_cm": margin_cm, "chars_per_cm": chars_per_cm,
         "pages_over": [m["page"] for m in over], "n_over": len(over), "n_measured": len(counted),
         "worst": max(counted, key=lambda m: m["blank_pct"])["page"] if counted else None,
         "total_blank_cm": round(sum(m["blank_cm"] for m in counted), 1),
@@ -197,7 +220,7 @@ def main():
         return
 
     print(f"{pdf.name}: {len(doc)} pages; cover and TOC excluded -> measuring pages {start}-{len(doc)}")
-    print(f"(1 cm of blank ~ {CHARS_PER_CM} CJK chars; gaps = internal blank runs >= {args.gap_cm} cm)")
+    print(f"(1 cm of blank ~ {chars_per_cm} CJK chars; margin = {margin_cm:g} cm; gaps = internal blank runs >= {args.gap_cm} cm)")
     print(f"{'page':>4} {'blank%':>7} {'trail cm':>9} {'gaps cm':>8} {'chars':>6}  chapter")
     for m in pages:
         flag = "  <-- over" if m in over else ("  (last page, not counted)" if m["last"] else "")

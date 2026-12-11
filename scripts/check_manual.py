@@ -188,12 +188,19 @@ def credits(path):
 
 
 def boxes(pattern):
-    """{figure id: {letter: {"label": ...}}} from the annotation JSON files."""
+    """{figure id: {letter: {"label": ...}}} from *.boxes.json or capturing-journeys manifest.json."""
     out = {}
     if not pattern:
         return out
-    for f in sorted(pattern.parent.glob(pattern.name)):
-        out.update(json.loads(f.read_text(encoding="utf-8")))
+    files = [pattern] if pattern.is_file() else sorted(pattern.parent.glob(pattern.name))
+    for f in files:
+        data = json.loads(f.read_text(encoding="utf-8-sig"))
+        if isinstance(data, dict) and isinstance(data.get("screens"), list):
+            for s in data["screens"]:
+                if isinstance(s, dict) and s.get("id") and isinstance(s.get("boxes"), dict) and s["boxes"]:
+                    out[s["id"]] = s["boxes"]
+        elif isinstance(data, dict):
+            out.update(data)
     return out
 
 
@@ -409,6 +416,9 @@ def main():
                     if bad in line:
                         issue("term", where, f"「{bad}」" + (f" -> 「{good}」" if good else "（不可使用）"))
                 stripped = re.sub(r"「[^」]*」|`[^`]*`", "「」", line)
+                if stripped.count("==") % 2 != 0:
+                    issue("typo", where, "未閉合的 ==重點底線== 標記")
+                stripped = re.sub(r"==([^=\n]+)==", r"\1", stripped)
                 for mm in re.finditer(f"[{CJK}][A-Za-z0-9]|[A-Za-z0-9][{CJK}]", stripped):
                     issue("spacing", where, f"中文與英數字相鄰未空格「{mm.group(0)}」")
                 for mm in re.finditer(f"[{CJK}][,;:!?]|[,;:!?][{CJK}]", stripped):
@@ -463,8 +473,10 @@ def main():
             paras = [para for _, para, k, _, _ in refs if k == key]
             text = REF_RE.sub("", "".join(paras))
             for letter, info in labels.items():
-                if f"({letter})" not in text:
-                    issue("box", d["where"], f"圖 {key} [{fid}] 標註 ({letter}) {info.get('label', '')} 未在引用段落中提到")
+                low = str(letter).lower()
+                label = info.get("label", "") if isinstance(info, dict) else ""
+                if f"({low})" not in text and f"({letter})" not in text:
+                    issue("box", d["where"], f"圖 {key} [{fid}] 標註 ({low}) {label} 未在引用段落中提到")
 
     kinds = {}
     for k, w, msg in issues:

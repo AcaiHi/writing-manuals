@@ -146,6 +146,9 @@ DEFAULT_STYLE = {
     "ruleChars": 73,  # 章標題下方「─」線的字數：依 9 pt 與字型量到剛好等於文字寬度；換字型、字級或邊界後要重調
     "boxRuleChars": 46,  # 「── 本章重點 ──」這類框標題尾端「─」的字數；同上
     "tableAutofit": False,  # False = 固定欄寬，大小不隨文字變動；True = 讓 Word 依內容自動調整
+    "highlightUnderlineColor": "",  # 選用：==重點== 底部螢光筆線顏色（如 F4B400），空字串代表停用
+    "highlightBold": True,  # ==重點== 是否同步加粗
+    "tableModern": False,  # 選用：True 啟用現代緊湊三線表（依內容總字量平方根配寬、去直線、靠左對齊不拉散空格）
 }
 
 
@@ -168,6 +171,10 @@ def load_style(path):
         style[k] = str(style[k]).lstrip("#").upper()
         if not re.fullmatch(r"[0-9A-F]{6}", style[k]):
             fail(f"樣式檔 {k} 必須是 6 位十六進位色碼，目前為 {style[k]}")
+    hl = str(style.get("highlightUnderlineColor") or "").lstrip("#").upper()
+    if hl and not re.fullmatch(r"[0-9A-F]{6}", hl):
+        fail(f"樣式檔 highlightUnderlineColor 必須是 6 位十六進位色碼或空字串，目前為 {hl}")
+    style["highlightUnderlineColor"] = hl
     m = style["tableCellMarginTwips"]
     if not (isinstance(m, list) and len(m) == 4 and all(isinstance(v, (int, float)) and v >= 0 for v in m)):
         fail("樣式檔 tableCellMarginTwips 必須是 4 個非負數字的陣列：[上, 左, 下, 右]（twips）")
@@ -180,6 +187,7 @@ def apply_style(style):
     global H1_SIZE, H2_SIZE, H3_SIZE, BODY_SIZE, CAPTION_SIZE, CITE_SIZE, TABLE_SIZE, CITE_RGB
     global INDENT_CHARS, ALIGN, LINE_TWIPS, SPACE_TWIPS, OUTLINE_RGB, OUTLINE_W, MARGIN, TEXT_W, MAX_IMG_H
     global TABLE_CELL_MAR, TABLE_AUTOFIT, RULE_N, BOX_RULE_N, RULE
+    global HIGHLIGHT_RGB, HIGHLIGHT_BOLD, TABLE_MODERN
     H1_SIZE, H2_SIZE, H3_SIZE = style["h1Size"], style["h2Size"], style["h3Size"]
     BODY_SIZE, CAPTION_SIZE, CITE_SIZE, TABLE_SIZE = style["bodySize"], style["captionSize"], style["citeSize"], style["tableSize"]
     CITE_RGB, OUTLINE_RGB = style["citeColor"], style["pictureOutlineColor"]
@@ -195,9 +203,13 @@ def apply_style(style):
     TABLE_AUTOFIT = bool(style["tableAutofit"])
     RULE_N, BOX_RULE_N = int(style["ruleChars"]), int(style["boxRuleChars"])
     RULE = "─" * RULE_N
+    HIGHLIGHT_RGB = style["highlightUnderlineColor"]
+    HIGHLIGHT_BOLD = bool(style["highlightBold"])
+    TABLE_MODERN = bool(style["tableModern"])
 
 
 ALIGN, LINE_TWIPS, SPACE_TWIPS, TABLE_AUTOFIT = "both", 240, 0, False
+HIGHLIGHT_RGB, HIGHLIGHT_BOLD, TABLE_MODERN = "", True, False
 CHAPTERS = []
 OUT_DOCX = OUT_PDF = None
 TITLE = SUBTITLE = ORG = AUTHOR = VERSION_DATE = SYSTEM_URL = ""
@@ -331,20 +343,22 @@ def plain_paragraph(doc):
     return no_indent(doc.add_paragraph())
 
 
-def set_run(run, size=None, bold=None, rgb=None):
-    """Run-level size / bold / colour; the font is inherited from Normal."""
+def set_run(run, size=None, bold=None, rgb=None, underline_rgb=None):
+    """Run-level size / bold / colour / thick marker underline; the font is inherited from Normal."""
     if size:
         run.font.size = Pt(size)
     if bold is not None:
         run.font.bold = bold
     if rgb:
         run.font.color.rgb = RGBColor.from_string(rgb)
+    if underline_rgb:
+        run._r.get_or_add_rPr().append(_el("w:u", **{"w:val": "thick", "w:color": underline_rgb}))
 
 
-def add_text(paragraph, text, size=None, bold=None, rgb=None):
+def add_text(paragraph, text, size=None, bold=None, rgb=None, underline_rgb=None):
     size = BODY_SIZE if size is None else size
     r = paragraph.add_run(text)
-    set_run(r, size, bold, rgb)
+    set_run(r, size, bold, rgb, underline_rgb=underline_rgb)
     return r
 
 
@@ -368,12 +382,29 @@ def add_field(paragraph, instr, size=None):
     return run
 
 
+def _emit_inline_spans(paragraph, text, size, base_bold=None, rgb=None):
+    """Render `code` spans (backticks stripped) and optional ==highlight== bottom marker lines."""
+    if HIGHLIGHT_RGB and "==" in text:
+        segments = re.split(r"==([^=\n]+)==", text)
+        for idx, seg in enumerate(segments):
+            if not seg:
+                continue
+            is_hl = (idx % 2 == 1)
+            ul = HIGHLIGHT_RGB if is_hl else None
+            bd = True if (is_hl and HIGHLIGHT_BOLD) else base_bold
+            for part in re.split(r"`([^`]*)`", seg):
+                if part:
+                    add_text(paragraph, part, size, bd, rgb, underline_rgb=ul)
+    else:
+        for part in re.split(r"`([^`]*)`", text):
+            if part:
+                add_text(paragraph, part, size, base_bold, rgb)
+
+
 def add_inline(paragraph, text, size=None):
     size = BODY_SIZE if size is None else size
-    """Plain text; `code` spans lose their backticks and are otherwise plain."""
-    for part in re.split(r"`([^`]*)`", text):
-        if part:
-            add_text(paragraph, part, size)
+    """Plain text; `code` spans lose their backticks and ==text== gets bottom marker underline when enabled."""
+    _emit_inline_spans(paragraph, text, size)
 
 
 def setup_styles(doc):
@@ -604,27 +635,89 @@ def text_width(s):
     return sum(char_width(c) for c in s)
 
 
+def _clean_cell_line(s):
+    s = s.replace("`", "")
+    if HIGHLIGHT_RGB and "==" in s:
+        s = re.sub(r"==([^=\n]+)==", r"\1", s)
+    return s
+
+
 def column_widths(rows, total):
     """Column widths (twips, summing to `total`) from the cell contents.  Every column gets at
     least its longest unbreakable chunk (a Latin word or ~3 CJK characters, capped at the
     column's natural width).  If every cell fits on one line the columns are widened
     proportionally to their natural width; otherwise short columns keep their natural width
-    (never wrap) and the long ones share the remaining space equally ("water filling")."""
+    (never wrap) and, in modern mode, wrapped columns share remaining width proportionally to
+    sqrt(average_cell_load * max_cell_load) so URL columns never starve dense prose columns."""
     em, pad = TABLE_SIZE * 20, TABLE_CELL_MAR["left"] + TABLE_CELL_MAR["right"]
     ncol = len(rows[0])
     nat, mn = [0.0] * ncol, [0.0] * ncol
-    for r in rows:
+    body_rows = rows[1:] if len(rows) > 1 else rows
+    col_cell_totals = [[] for _ in range(ncol)]
+    for ri, r in enumerate(rows):
         for c, cell in enumerate(r):
-            for line in cell.split("<br>"):
-                nat[c] = max(nat[c], text_width(line))
-                words = re.findall(r"[!-~]+|[^!-~\s]", line)
-                mn[c] = max(mn[c], max((text_width(w) for w in words), default=0.0))
+            cell_sum = 0.0
+            for raw_line in cell.split("<br>"):
+                line = _clean_cell_line(raw_line)
+                lw = text_width(line)
+                cell_sum += lw
+                nat[c] = max(nat[c], lw)
+                if TABLE_MODERN:
+                    # Word breaks Latin tokens after '/' and '-' so full URLs don't require 1-line min width!
+                    tokens = re.findall(r"[A-Za-z0-9_.~:@!$&'()*+,;=%]+|[^!-~\s]", line)
+                    cap_em = 11.5 if "/" in line else 14.0
+                    tok_max = max((min(text_width(w), cap_em) for w in tokens), default=0.0)
+                    # Keep short 2-5 CJK header titles on 1-2 clean lines instead of 1-char vertical stacks
+                    hdr_floor = min(lw, 4.5) if ri == 0 else 3.0
+                    mn[c] = max(mn[c], max(tok_max, hdr_floor))
+                else:
+                    words = re.findall(r"[!-~]+|[^!-~\s]", line)
+                    mn[c] = max(mn[c], max((text_width(w) for w in words), default=0.0))
+            if ri > 0 or len(rows) == 1:
+                col_cell_totals[c].append(max(cell_sum, 1.0))
     nat = [n * em * 1.04 + pad for n in nat]  # 4 % safety: Word never breaks inside a Latin word
     mn = [min(max(m * 1.04, 3.0) * em + pad, n) for m, n in zip(mn, nat)]
     if sum(mn) >= total:                       # cannot even fit the minimums: share by minimum
         w = [m / sum(mn) * total for m in mn]
     elif sum(nat) <= total:                    # everything fits on one line: widen proportionally
         w = [n + (total - sum(nat)) * n / sum(nat) for n in nat]
+    elif TABLE_MODERN:
+        # Lock naturally short columns (whose whole longest line is compact, <= ~11 em) at nat,
+        # and distribute remaining space across wrapping columns by sqrt(mean_load * max_load)
+        # so multi-sentence columns get wide and 1-line URL columns wrap cleanly onto 2 lines!
+        weights = []
+        for c in range(ncol):
+            loads = col_cell_totals[c] or [1.0]
+            mean_l = sum(loads) / len(loads)
+            max_l = max(loads)
+            weights.append((mean_l * max_l) ** 0.5)
+        w = list(mn)
+        locked = set()
+        lock_limit = (7.2 if ncol >= 4 else 9.5) * em + pad
+        for c in range(ncol):
+            if nat[c] <= lock_limit and sum(w) - w[c] + nat[c] <= total:
+                w[c] = nat[c]
+                locked.add(c)
+        # Iteratively allocate remaining slack by weight, capping any column that hits its natural width
+        for _ in range(ncol + 2):
+            rem = total - sum(w)
+            if rem <= 1:
+                break
+            active = [c for c in range(ncol) if c not in locked and w[c] < nat[c] - 1]
+            if not active:
+                break
+            w_sum = sum(weights[c] for c in active) or 1.0
+            capped_any = False
+            for c in active:
+                 target_w = w[c] + rem * (weights[c] / w_sum)
+                 if target_w >= nat[c]:
+                     w[c] = nat[c]
+                     locked.add(c)
+                     capped_any = True
+            if not capped_any:
+                for c in active:
+                    w[c] += rem * (weights[c] / w_sum)
+                break
     else:                                      # cap the wide columns at a common width t
         lo, hi = 0.0, max(nat)
         for _ in range(60):
@@ -642,14 +735,12 @@ def column_widths(rows, total):
     return w
 
 
-def add_cell_text(paragraph, text, bold):
-    """Cell text: `code` loses its backticks, <br> is a line break; run-level size / bold only."""
+def add_cell_text(paragraph, text, bold, rgb=None):
+    """Cell text: `code` loses its backticks, ==highlight== underlined, <br> is a line break."""
     for n, line in enumerate(text.split("<br>")):
         if n:
             paragraph.add_run().add_break()
-        for part in re.split(r"`([^`]*)`", line):
-            if part:
-                add_text(paragraph, part, TABLE_SIZE, True if bold else None)
+        _emit_inline_spans(paragraph, line, TABLE_SIZE, base_bold=(True if bold else None), rgb=rgb)
 
 
 def add_table(doc, rows, where=""):
@@ -674,9 +765,17 @@ def add_table(doc, rows, where=""):
     tpr.append(_el("w:tblW", **{"w:w": str(total), "w:type": "dxa"}))
     tpr.append(_el("w:tblInd", **{"w:w": str(TABLE_CELL_MAR["left"]), "w:type": "dxa"}))
     borders = OxmlElement("w:tblBorders")
-    for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
-        borders.append(_el(f"w:{side}", **{"w:val": "single", "w:sz": str(TABLE_BORDER_SZ),
-                                           "w:space": "0", "w:color": TABLE_BORDER_RGB}))
+    if TABLE_MODERN:
+        borders.append(_el("w:top", **{"w:val": "single", "w:sz": "10", "w:space": "0", "w:color": TEAL}))
+        borders.append(_el("w:left", **{"w:val": "none"}))
+        borders.append(_el("w:bottom", **{"w:val": "single", "w:sz": "10", "w:space": "0", "w:color": TEAL}))
+        borders.append(_el("w:right", **{"w:val": "none"}))
+        borders.append(_el("w:insideH", **{"w:val": "single", "w:sz": "4", "w:space": "0", "w:color": "CBD5E1"}))
+        borders.append(_el("w:insideV", **{"w:val": "none"}))
+    else:
+        for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+            borders.append(_el(f"w:{side}", **{"w:val": "single", "w:sz": str(TABLE_BORDER_SZ),
+                                               "w:space": "0", "w:color": TABLE_BORDER_RGB}))
     tpr.append(borders)
     tpr.append(_el("w:tblLayout", **{"w:type": "autofit" if TABLE_AUTOFIT else "fixed"}))
     mar = OxmlElement("w:tblCellMar")
@@ -693,9 +792,21 @@ def add_table(doc, rows, where=""):
         for cell, text, w in zip(row.cells, cells, widths):
             cell.width = Emu(w * 635)
             p = no_indent(cell.paragraphs[0])
+            if TABLE_MODERN:
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                tcpr = cell._tc.get_or_add_tcPr()
+                if ri == 0:
+                    tcbs = OxmlElement("w:tcBorders")
+                    tcbs.append(_el("w:bottom", **{"w:val": "single", "w:sz": "8", "w:space": "0", "w:color": TEAL}))
+                    tcpr.append(tcbs)
+                    tcpr.append(_el("w:shd", **{"w:val": "clear", "w:color": "auto", "w:fill": "EBF5F7"}))
+                elif ri % 2 == 0:
+                    tcpr.append(_el("w:shd", **{"w:val": "clear", "w:color": "auto", "w:fill": "F8FAFC"}))
+                tcpr.append(_el("w:vAlign", **{"w:val": "center" if ri == 0 else "top"}))
             if ri == 0 and len(rows) > 1:
                 p.paragraph_format.keep_with_next = True  # header never stranded at a page bottom
-            add_cell_text(p, text, bold=(ri == 0))
+            cell_rgb = (TEAL_D if ri == 0 else INK) if TABLE_MODERN else None
+            add_cell_text(p, text, bold=(ri == 0), rgb=cell_rgb)
     plain_paragraph(doc)  # one empty paragraph as space after the table
     return table
 
@@ -730,7 +841,7 @@ def render_chapter(doc, md_path, seen, toc):
             seen.add(img)
             pending.append(img)
             continue
-        if (line.startswith("【") and line.endswith("】")) or CAPTION_RE.match(line):
+        if CAPTION_RE.match(line):
             nxt = text_at(i + 1)
             if pending:
                 for img in pending:
@@ -990,17 +1101,18 @@ def main():
         return
 
     # pass 1: placeholder page numbers -> measure where each chapter really starts
-    tmp = Path(tempfile.mkdtemp()) / "manual-pass1.docx"
-    build_docx(tmp, None)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "manual-pass1.docx"
+        build_docx(tmp, None)
 
-    def pass1(word):
-        d = word.Documents.Open(str(tmp), ReadOnly=True)
-        try:
-            return measure_pages(d, titles)
-        finally:
-            d.Close(False)
+        def pass1(word):
+            d = word.Documents.Open(str(tmp), ReadOnly=True)
+            try:
+                return measure_pages(d, titles)
+            finally:
+                d.Close(False)
 
-    pages = with_word(pass1)
+        pages = with_word(pass1)
     print("各章起始頁:", pages)
 
     # pass 2: final document with real page numbers (right tab stop -> same layout)
