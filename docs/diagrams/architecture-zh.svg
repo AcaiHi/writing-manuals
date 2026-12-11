@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="844" height="722" viewBox="0 0 844 722">
+<rect x="0" y="0" width="844" height="722" fill="#FFFFFF"/>
+<title>writing-manuals (wumanual) 端對端建置與驗收架構</title>
+
+<!-- Phase swimband fills -->
+<rect x="4" y="4" width="836" height="201.7" fill="#F8FAFC"/>
+<rect x="4" y="207.7" width="836" height="237" fill="#F0FDFA"/>
+<rect x="4" y="446.7" width="836" height="238" fill="#FFFBEB"/>
+<!-- Phase left accent bars -->
+<rect x="4" y="4" width="4" height="201.7" fill="#475569"/>
+<rect x="4" y="207.7" width="4" height="237" fill="#0D9488"/>
+<rect x="4" y="446.7" width="4" height="238" fill="#D97706"/>
+<!-- Phase dividers -->
+<g stroke="#E2E8F0" stroke-width="1">
+<line x1="4" y1="206.7" x2="840" y2="206.7"/>
+<line x1="4" y1="445.7" x2="840" y2="445.7"/>
+<line x1="4" y1="685.7" x2="840" y2="685.7"/>
+</g>
+
+<!-- Control flow edges -->
+<path d="M541 36 V48" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M541 102 V133.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M541 187.7 V219.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M527 303.7 H404 Q396 303.7 396 311.7 V337.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M396 391.7 V409.7 Q396 417.7 404 417.7 H524" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M555 303.7 H678 Q686 303.7 686 311.7 V337.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M686 391.7 V409.7 Q686 417.7 678 417.7 H558" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M541 273.7 V285.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M541 426.7 V458.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M541 512.7 V524.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M541 554.7 V576.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M541 630.7 V642.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<polygon points="541,54 537.5,47 544.5,47" fill="#334155"/>
+<polygon points="541,139.7 537.5,132.7 544.5,132.7" fill="#334155"/>
+<polygon points="541,225.7 537.5,218.7 544.5,218.7" fill="#334155"/>
+<polygon points="396,343.7 392.5,336.7 399.5,336.7" fill="#334155"/>
+<polygon points="530,417.7 523,414.2 523,421.2" fill="#334155"/>
+<polygon points="686,343.7 682.5,336.7 689.5,336.7" fill="#334155"/>
+<polygon points="552,417.7 559,414.2 559,421.2" fill="#334155"/>
+<polygon points="541,291.7 537.5,284.7 544.5,284.7" fill="#334155"/>
+<polygon points="541,464.7 537.5,457.7 544.5,457.7" fill="#334155"/>
+<polygon points="541,530.7 537.5,523.7 544.5,523.7" fill="#334155"/>
+<polygon points="541,582.7 537.5,575.7 544.5,575.7" fill="#334155"/>
+<polygon points="541,648.7 537.5,641.7 544.5,641.7" fill="#334155"/>
+
+<!-- Side rails -->
+<path d="M527 542.7 H32 Q24 542.7 24 534.7 V131.7 Q24 123.7 32 123.7 H534.5" stroke="#0D9488" stroke-width="1.8" fill="none"/>
+<polygon points="541,123.7 533.5,119.9 533.5,127.5" fill="#0D9488"/>
+
+<!-- UML nodes -->
+<circle cx="541" cy="29" r="7" fill="#0F172A"/>
+<rect x="411" y="54" width="260" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="411" y="139.7" width="260" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="411" y="225.7" width="260" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="266" y="343.7" width="260" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="556" y="343.7" width="260" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<polygon points="541,291.7 555,303.7 541,315.7 527,303.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="411" y="464.7" width="260" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<polygon points="541,530.7 555,542.7 541,554.7 527,542.7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<rect x="411" y="582.7" width="260" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<circle cx="541" cy="657.7" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+<circle cx="541" cy="657.7" r="5" fill="#0F172A"/>
+
+<!-- Merge nodes -->
+<polygon points="541,408.7 552,417.7 541,426.7 530,417.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+
+<!-- Step labels -->
+<text x="541" y="74" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">讀取設定、樣式與章節檔</text>
+<text x="541" y="90" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">manual.config.json · manual.style.json · NN-*.md</text>
+<text x="541" y="159.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">檢查章號、表格與標註</text>
+<text x="541" y="175.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">wumanual check --fix（支援 manifest.json）</text>
+<text x="541" y="245.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">建立純文字外觀 DOCX</text>
+<text x="541" y="261.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">純 Go 標準庫 · 支援 ==重點== 粗底線與現代三線表</text>
+<text x="396" y="363.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">輸出跨平台純 DOCX</text>
+<text x="396" y="379.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">優雅降級 · 目錄頁碼保留占位 00</text>
+<text x="686" y="363.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">執行單次 Word COM 會話</text>
+<text x="686" y="379.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">實測各章頁碼 → Go 重建目錄 → 同實例匯出 PDF</text>
+<text x="541" y="484.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">量測頁面空白並核對目錄</text>
+<text x="541" y="500.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">wumanual blank --verify（反查圖前 .md 行號）</text>
+<text x="541" y="602.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">輸出定稿 DOCX 與 PDF</text>
+<text x="541" y="618.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">抽樣頁轉圖目視確認後交付</text>
+
+<!-- Guard and branch labels -->
+<text x="541" y="327.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">具備 Windows 與 Word？</text>
+<text x="461.5" y="297.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[無 Word / --no-pdf]</text>
+<text x="620.5" y="297.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[Windows + Word]</text>
+<text x="563" y="546.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">仍有空白超過門檻？</text>
+<text x="521" y="536.7" text-anchor="end" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[超過 10%]</text>
+<text x="548" y="567.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[全頁 &lt;= 10%]</text>
+<text x="277.5" y="555.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0D9488">依行號補說明文字後重建</text>
+
+<!-- Phase headers -->
+<text x="42" y="26" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#475569">階段一：設定與靜態檢核</text>
+<text x="42" y="41" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">載入三層設定檔並檢查章節語法、圖說與標註一致性</text>
+<text x="42" y="229.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#0D9488">階段二：純 Go OOXML 組裝與單次 Word COM</text>
+<text x="42" y="244.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">零 Python 依賴產生純文字外觀 DOCX，Windows 單次會話回填實頁與 PDF</text>
+<text x="42" y="468.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#D97706">階段三：空白量測與目錄驗收迴圈</text>
+<text x="42" y="483.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">自動反查下頁圖號對應章節行號，並核對目錄頁碼與抽樣轉圖</text>
+
+<!-- Legend -->
+<circle cx="240.24" cy="704.7" r="5" fill="#0F172A"/>
+<circle cx="257.24" cy="704.7" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="257.24" cy="704.7" r="3.5" fill="#0F172A"/>
+<text x="271.24" y="708.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">初始／終止</text>
+<rect x="341.11" y="697.7" width="24" height="14" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="371.11" y="708.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">活動節點</text>
+<polygon points="440.01,697.7 449.01,704.7 440.01,711.7 431.01,704.7" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="455.01" y="708.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">決策／匯合</text>
+<line x1="524.89" y1="704.7" x2="546.39" y2="704.7" stroke="#0D9488" stroke-width="1.8"/>
+<polygon points="552.89,704.7 545.39,700.9 545.39,708.5" fill="#0D9488"/>
+<text x="558.89" y="708.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">主迴圈折返</text>
+</svg>

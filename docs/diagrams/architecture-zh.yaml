@@ -1,0 +1,69 @@
+title: "writing-manuals (wumanual) 端對端建置與驗收架構"
+lang: zh
+theme: clean
+legend: true
+phases:
+  - id: phase_prep
+    title: "階段一：設定與靜態檢核"
+    subtitle: "載入三層設定檔並檢查章節語法、圖說與標註一致性"
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - id: load
+        type: step
+        label: "讀取設定、樣式與章節檔"
+        sub: "manual.config.json · manual.style.json · NN-*.md"
+      - id: check
+        type: step
+        label: "檢查章號、表格與標註"
+        sub: "wumanual check --fix（支援 manifest.json）"
+  - id: phase_build
+    title: "階段二：純 Go OOXML 組裝與單次 Word COM"
+    subtitle: "零 Python 依賴產生純文字外觀 DOCX，Windows 單次會話回填實頁與 PDF"
+    color: teal
+    nodes:
+      - id: ooxml
+        type: step
+        label: "建立純文字外觀 DOCX"
+        sub: "純 Go 標準庫 · 支援 ==重點== 粗底線與現代三線表"
+      - id: has_word
+        type: choice
+        label: "具備 Windows 與 Word？"
+        merge: true
+        branches:
+          - guard: "[無 Word / --no-pdf]"
+            nodes:
+              - id: docx_only
+                type: step
+                label: "輸出跨平台純 DOCX"
+                sub: "優雅降級 · 目錄頁碼保留占位 00"
+          - guard: "[Windows + Word]"
+            nodes:
+              - id: word_com
+                type: step
+                label: "執行單次 Word COM 會話"
+                sub: "實測各章頁碼 → Go 重建目錄 → 同實例匯出 PDF"
+  - id: phase_verify
+    title: "階段三：空白量測與目錄驗收迴圈"
+    subtitle: "自動反查下頁圖號對應章節行號，並核對目錄頁碼與抽樣轉圖"
+    color: amber
+    nodes:
+      - id: blank
+        type: step
+        label: "量測頁面空白並核對目錄"
+        sub: "wumanual blank --verify（反查圖前 .md 行號）"
+      - id: fill_loop
+        type: decision
+        label: "仍有空白超過門檻？"
+        pass_guard: "[全頁 <= 10%]"
+        branch_guard: "[超過 10%]"
+        goto: check
+        rail: left
+        rail_label: "依行號補說明文字後重建"
+      - id: deliver
+        type: step
+        label: "輸出定稿 DOCX 與 PDF"
+        sub: "抽樣頁轉圖目視確認後交付"
+      - type: end
+        id: end

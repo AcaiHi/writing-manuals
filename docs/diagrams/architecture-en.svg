@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="888" height="722" viewBox="0 0 888 722">
+<rect x="0" y="0" width="888" height="722" fill="#FFFFFF"/>
+<title>writing-manuals (wumanual) End-to-End Architecture</title>
+
+<!-- Phase swimband fills -->
+<rect x="4" y="4" width="880" height="201.7" fill="#F8FAFC"/>
+<rect x="4" y="207.7" width="880" height="237" fill="#F0FDFA"/>
+<rect x="4" y="446.7" width="880" height="238" fill="#FFFBEB"/>
+<!-- Phase left accent bars -->
+<rect x="4" y="4" width="4" height="201.7" fill="#475569"/>
+<rect x="4" y="207.7" width="4" height="237" fill="#0D9488"/>
+<rect x="4" y="446.7" width="4" height="238" fill="#D97706"/>
+<!-- Phase dividers -->
+<g stroke="#E2E8F0" stroke-width="1">
+<line x1="4" y1="206.7" x2="884" y2="206.7"/>
+<line x1="4" y1="445.7" x2="884" y2="445.7"/>
+<line x1="4" y1="685.7" x2="884" y2="685.7"/>
+</g>
+
+<!-- Control flow edges -->
+<path d="M578 36 V48" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M578 102 V133.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M578 187.7 V219.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M564 303.7 H438 Q430 303.7 430 311.7 V337.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M430 391.7 V409.7 Q430 417.7 438 417.7 H561" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M592 303.7 H718 Q726 303.7 726 311.7 V337.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M726 391.7 V409.7 Q726 417.7 718 417.7 H595" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M578 273.7 V285.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M578 426.7 V458.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M578 512.7 V524.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M578 554.7 V576.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M578 630.7 V642.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<polygon points="578,54 574.5,47 581.5,47" fill="#334155"/>
+<polygon points="578,139.7 574.5,132.7 581.5,132.7" fill="#334155"/>
+<polygon points="578,225.7 574.5,218.7 581.5,218.7" fill="#334155"/>
+<polygon points="430,343.7 426.5,336.7 433.5,336.7" fill="#334155"/>
+<polygon points="567,417.7 560,414.2 560,421.2" fill="#334155"/>
+<polygon points="726,343.7 722.5,336.7 729.5,336.7" fill="#334155"/>
+<polygon points="589,417.7 596,414.2 596,421.2" fill="#334155"/>
+<polygon points="578,291.7 574.5,284.7 581.5,284.7" fill="#334155"/>
+<polygon points="578,464.7 574.5,457.7 581.5,457.7" fill="#334155"/>
+<polygon points="578,530.7 574.5,523.7 581.5,523.7" fill="#334155"/>
+<polygon points="578,582.7 574.5,575.7 581.5,575.7" fill="#334155"/>
+<polygon points="578,648.7 574.5,641.7 581.5,641.7" fill="#334155"/>
+
+<!-- Side rails -->
+<path d="M564 542.7 H32 Q24 542.7 24 534.7 V131.7 Q24 123.7 32 123.7 H571.5" stroke="#0D9488" stroke-width="1.8" fill="none"/>
+<polygon points="578,123.7 570.5,119.9 570.5,127.5" fill="#0D9488"/>
+
+<!-- UML nodes -->
+<circle cx="578" cy="29" r="7" fill="#0F172A"/>
+<rect x="445" y="54" width="266" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="445" y="139.7" width="266" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="445" y="225.7" width="266" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="297" y="343.7" width="266" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="593" y="343.7" width="266" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<polygon points="578,291.7 592,303.7 578,315.7 564,303.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="445" y="464.7" width="266" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<polygon points="578,530.7 592,542.7 578,554.7 564,542.7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<rect x="445" y="582.7" width="266" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<circle cx="578" cy="657.7" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+<circle cx="578" cy="657.7" r="5" fill="#0F172A"/>
+
+<!-- Merge nodes -->
+<polygon points="578,408.7 589,417.7 578,426.7 567,417.7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+
+<!-- Step labels -->
+<text x="578" y="74" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Load config, style, and chapters</text>
+<text x="578" y="90" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">manual.config.json · manual.style.json · NN-*.md</text>
+<text x="578" y="159.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Validate syntax and annotations</text>
+<text x="578" y="175.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">wumanual check --fix (manifest.json)</text>
+<text x="578" y="245.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Assemble plain-text OOXML DOCX</text>
+<text x="578" y="261.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Go stdlib · highlights &amp; three-line tables</text>
+<text x="430" y="363.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Emit standalone DOCX</text>
+<text x="430" y="379.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Cross-platform fallback · placeholder TOC 00</text>
+<text x="726" y="363.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Run single Word COM session</text>
+<text x="726" y="379.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Measure pages -&gt; rebuild TOC -&gt; export PDF</text>
+<text x="578" y="484.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Measure blanks and verify TOC</text>
+<text x="578" y="500.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">wumanual blank --verify (chapter line hint)</text>
+<text x="578" y="602.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Deliver final DOCX and PDF</text>
+<text x="578" y="618.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Spot-check exported sample PNGs before handoff</text>
+
+<!-- Guard and branch labels -->
+<text x="578" y="327.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#0F172A">Windows + Word available?</text>
+<text x="497" y="297.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[No Word / --no-pdf]</text>
+<text x="659" y="297.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[Windows + Word]</text>
+<text x="600" y="546.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#0F172A">Any page &gt; 10% blank?</text>
+<text x="558" y="536.7" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[Over threshold]</text>
+<text x="585" y="567.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[All &lt;= 10%]</text>
+<text x="296" y="555.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0D9488">Add explanatory prose &amp; rebuild</text>
+
+<!-- Phase headers -->
+<text x="42" y="26" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#475569">Phase 1: Config &amp; Static Lint</text>
+<text x="42" y="41" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Load layered configs and validate chapters, tables, and annotations</text>
+<text x="42" y="229.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#0D9488">Phase 2: Pure-Go OOXML &amp; Single Word COM</text>
+<text x="42" y="244.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Zero-dependency Go DOCX builder with single-session Windows Word bridge</text>
+<text x="42" y="468.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#D97706">Phase 3: Blank Measurement &amp; Verification Loop</text>
+<text x="42" y="483.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Map overflow blank pages to chapter .md lines and verify TOC numbers</text>
+
+<!-- Legend -->
+<circle cx="254.97" cy="704.7" r="5" fill="#0F172A"/>
+<circle cx="271.97" cy="704.7" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="271.97" cy="704.7" r="3.5" fill="#0F172A"/>
+<text x="285.97" y="708.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Start / End</text>
+<rect x="363.92" y="697.7" width="24" height="14" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="393.92" y="708.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Activity</text>
+<polygon points="463.77,697.7 472.77,704.7 463.77,711.7 454.77,704.7" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="478.77" y="708.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Decision / Merge</text>
+<line x1="581.04" y1="704.7" x2="602.54" y2="704.7" stroke="#0D9488" stroke-width="1.8"/>
+<polygon points="609.04,704.7 601.54,700.9 601.54,708.5" fill="#0D9488"/>
+<text x="615.04" y="708.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Loop</text>
+</svg>
