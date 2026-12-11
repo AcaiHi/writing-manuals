@@ -1,0 +1,58 @@
+{
+  "skill": "writing-manuals",
+  "version": "2.0.0",
+  "date": "2026-12-11",
+  "environment": {
+    "os": "windows/amd64",
+    "go": "go1.24.1",
+    "cpu": "Intel(R) Core(TM) i7-14700F",
+    "ci_platforms": ["ubuntu-latest", "windows-latest"]
+  },
+  "hypotheses_verified": [
+    {
+      "id": "H1",
+      "type": "Fix + Guard",
+      "summary": "收斂 ==重點== 螢光筆底線與 tableModern 現代三線表，並修補 4 項實戰腳本缺陷（== 反引號誤報、manifest.json 大小寫標註、measure_blank 連動樣式檔、pass1 暫存清理）",
+      "eval_method": "Regression & Edge Tests",
+      "baseline_result": "FAIL（反引號 `a == b` 誤報未閉合；manifest.json 大寫 A/B 無法載入且沒轉小寫；marginCm 改 1.5 時仍寫死 2.2；pass1 殘留暫存目錄）",
+      "candidate_result": "PASS（Python 5/5 回歸測試＋Go 7 套件 `go test -race` 全綠，總語句覆蓋率 73.9%）",
+      "decision": "SHIP"
+    },
+    {
+      "id": "H2",
+      "type": "Propose + Fix",
+      "summary": "純 Go OOXML 引擎取代多套件 Python 組裝，將單次建置 Word COM 由 3 次冷啟動合併為 1 次會話，並加入 --on-locked suffix 與 SumatraPDF 免鎖檔流程",
+      "eval_method": "A/B Comparison & Live Word COM Smoke Test",
+      "baseline_result": "需安裝 python-docx + Pillow + pywin32；單次建置開關 Word COM 3 次；遇鎖檔僅能 exit 2 中斷",
+      "candidate_result": "PASS（純 Go OOXML DOCX 建置 1.68 ms/op；真實 Windows Microsoft Word 單次會話兩階段量測＋匯出 PDF 總耗時 3.47s，零修復警告；--on-locked suffix 自動跳過鎖定副本遞增輸出）",
+      "decision": "SHIP"
+    },
+    {
+      "id": "H3",
+      "type": "Extract",
+      "summary": "wumanual blank 新增自動反查下頁圖號至章節 .md 行號、--verify 目錄頁碼自動核對與 --sample-dir 抽樣頁匯出",
+      "eval_method": "Regression & Edge Tests",
+      "baseline_result": "僅輸出空白頁碼與所屬章名，需人工翻 PDF 找下頁圖號與逐條人工對目錄頁碼",
+      "candidate_result": "PASS（實測精準輸出 `建議補字位置: 01-登入.md:5（圖 1.1 之前一段）`；刻意竄改目錄頁碼 p9 vs p4 時 --verify 精準攔截回傳非零退出碼）",
+      "decision": "SHIP"
+    }
+  ],
+  "benchmarks": {
+    "BenchmarkParseBlocks": "46.8 us/op (37.3 KB/op, 928 allocs/op)",
+    "BenchmarkCheckManual": "513 us/op (108.5 KB/op, 1039 allocs/op)",
+    "BenchmarkBuildDOCX": "1.68 ms/op (441 KB/op, 1555 allocs/op)",
+    "BenchmarkAnalyzeGrayImage": "226 us/op (624 B/op, 4 allocs/op)"
+  },
+  "coverage": {
+    "total_statements_pct": 73.9,
+    "packages": {
+      "internal/parser": 94.4,
+      "internal/checker": 86.7,
+      "internal/config": 85.3,
+      "internal/ooxml": 82.4,
+      "internal/blank": 50.7,
+      "internal/wordbridge": 28.7,
+      "main": 58.0
+    }
+  }
+}

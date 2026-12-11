@@ -1,6 +1,6 @@
 # 章節 Markdown 語法
 
-本文件說明 `build_manual.py` 實際認得的章節語法，以及 `check_manual.py` 會檢查的規則。只支援這裡列出的寫法；其他 Markdown 語法（粗體、清單、連結、程式碼區塊等）不會被轉換，會以原字元出現在內文中。
+本文件說明 `wumanual build`（以及相容腳本 `build_manual.py`）實際認得的章節語法，以及 `wumanual check` 會檢查的規則。只支援這裡列出的寫法；其他 Markdown 語法（粗體 `**`、清單、連結、程式碼區塊等）不會被轉換，會以原字元出現在內文中。
 
 ## 目錄
 - 檔名與資料夾
@@ -44,6 +44,7 @@
 - 每一個非空白行就是一個段落；空白行只作分隔，不會產生空段落。一段文字不要硬斷行。
 - 段落一律首行縮排 2 字元、左右對齊。
 - 反引號 `` `文字` `` 只會去掉反引號，文字照常顯示（不換字型）；常用來包住不該被排版檢查的英文或代碼。
+- 底部螢光筆厚底線 `==重點文字==`：當 `manual.style.json` 設定 `highlightUnderlineColor`（例如 `"F4B400"`）時，內文與表格儲存格內的 `==...==` 會渲染為粗螢光筆底線（可搭配 `highlightBold: true` 同步加粗）；`wumanual check` 會檢查未閉合的 `==` 並自動排除反引號與「」引號內的等號（如 `` `a == b` `` 不會誤報）。
 
 ## 圖片與圖說
 
@@ -165,7 +166,7 @@
 
   檢查圖號與計畫一致、「放入」的圖都有用到、「只拍不放」的圖沒被用、用到的圖都在計畫中。範本見 `templates/figure-plan.md`。
 - `photoCredits`：Markdown 表格 `| File | URL | Author | License |`；名稱取檔名主檔名第一個「_」之前的部分。檢查每筆照片來源的作者、授權、網址與清單一致、只標註 CC BY、清單中每張 CC BY 照片都至少被標註一次。
-- `annotations`：標註定義檔的 glob（例如 `../ui-inventory/states/*.boxes.json`），內容為 `{"圖片檔名": {"a": {"label": "..."}, ...}}`。檢查每個標籤 `(a)` 都在引用該圖的段落中出現。
+- `annotations`：同時支援 `capturing-journeys` 的 `manifest.json`（例如 `../ui-inventory/manifest.json`，讀取 `screens[].boxes`）與舊版標註定義檔 glob（例如 `../ui-inventory/states/*.boxes.json`）。檢查每個標籤都在引用該圖的段落中出現，大小寫不敏感（圖上大寫 `A` 自動對應內文 `(a)`）。
 
 ## 常見錯誤對照
 

@@ -29,9 +29,11 @@
 | `tableCellMarginTwips` | [0, 0, 0, 0] | 表格儲存格內距，依序上、左、下、右（twips，20 = 1 pt） |
 | `ruleChars`、`boxRuleChars` | 73、46 | 章標題下方「─」線與框標題尾端「─」的字數（要等於文字寬度） |
 | `tableAutofit` | false | false 為固定欄寬，大小不隨文字變動；true 讓 Word 依內容自動調整 |
+| `tableModern` | false | true 啟用現代緊湊三線表（去直線、表頭淡底 `#EBF5F7`、偶數列 `#F8FAFC`、靠左對齊與內容負載動態配寬） |
+| `highlightUnderlineColor`、`highlightBold` | `""`、true | 設為 6 位色碼（如 `F4B400`）即啟用 `==重點==` 底部螢光筆厚底線；空字串代表停用 |
 
 下面各節描述的是**預設樣子**；字型在 `manual.config.json` 的 `bodyFontEastAsia` / `bodyFontLatin`，章名顏色是 `accentColor`。
-不在表裡的（純文字外觀的結構、圖說格式、固定目錄、標點溢出與貼齊格線的關閉）是工具內建的設計，要改就得修改 `scripts/build_manual.py`，改之前先讀 [defaults.md](defaults.md)。
+不在表裡的（純文字外觀的結構、圖說格式、固定目錄、標點溢出與貼齊格線的關閉）是工具內建的設計，要改就得修改 `src/internal/ooxml/docx.go`，改之前先讀 [defaults.md](defaults.md)。
 
 ## 設計想法
 
@@ -85,13 +87,11 @@
 
 ## 表格
 
-簡單表格（GitHub 風格的 markdown 表格）轉成 Word 表格，只用直接格式：
+簡單表格（GitHub 風格的 markdown 表格）轉成 Word 表格，只用直接格式（不套 Word 表格樣式），支援兩種樣式：
 
-- 不套表格樣式；細單線框（0.5 pt、#808080），全部邊線與內線；寬度等於文字寬度；欄寬在建置時依內容計算後固定（`tableAutofit` 為 false，Word 不會再隨文字調整）；不上底色。
-- 儲存格內距預設全為 0（`tableCellMarginTwips`），要留白就調大。
-- 首列粗體，跨頁時重複出現，且與下一列同頁；每列不跨頁。
-- 儲存格內是 Normal 文字，縮排覆寫為 0，字級 10 pt。
-- 表格後面留一個空白段落。
+- **預設傳統格線表（`tableModern: false`）**：細單線框（0.5 pt、#808080），全部邊線與內線；寬度等於文字寬度；欄寬依內容計算後固定（`tableAutofit: false`）；不上底色。
+- **選用現代緊湊三線表（`tableModern: true`）**：頂底線 1.25 pt 主色、去左右與內側直線、表頭淡底（#EBF5F7）與偶數列極淡斑馬紋（#F8FAFC）、儲存格靠左對齊避免兩端對齊拉散空格，並以內容總字量平方根配寬且在 URL 的 `/` 與 `-` 處允許換行。
+- 共通規則：儲存格內距預設全為 0（`tableCellMarginTwips`）；首列粗體、跨頁重複且與下一列同頁；每列不跨頁；儲存格內為 Normal 10 pt 無縮排；表格後面留一個空白段落。
 
 ## 文件屬性
 

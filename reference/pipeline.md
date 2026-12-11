@@ -13,11 +13,11 @@
 
 | 項目 | 用途 | 沒有時 |
 |---|---|---|
-| Python 3.9 以上 | 執行腳本 | 無法執行 |
-| python-docx、Pillow | 產生 docx、處理圖片 | `pip install python-docx pillow` |
-| PyMuPDF | `measure_blank.py` 量空白 | `pip install pymupdf` |
-| Windows + Microsoft Word + pywin32 | 實測目錄頁碼、匯出 PDF（內嵌字型） | 仍可產生 docx，但目錄頁碼是占位數字、不產生 PDF；腳本會明確提示 |
+| `wumanual` 原生 Go 執行檔 | `check` 檢查與 `build` 純 OOXML `.docx` 組裝 | 零外部依賴；跨 Windows / macOS / Linux 直接執行（或於 `src/` 執行 `go build`） |
+| Windows + Microsoft Word | 單次 Word COM 實測目錄頁碼、匯出內嵌字型 PDF（透過原生 PowerShell COM，無需 Python / `pywin32`） | 自動降級產出 `.docx`（目錄頁碼維持占位 `00`）並明確提示 |
+| PyMuPDF 或 Poppler（`pdftoppm`） | `wumanual blank` 渲染 PDF 頁面量測空白與抽樣轉圖 | `pip install pymupdf` 或安裝 Poppler |
 | 微軟正黑體、Arial | 預設字型 | Windows 與 Office 內建 |
+| SumatraPDF（建議選裝） | Windows 改稿期預覽 PDF，**不鎖檔且自動熱重載** | 開著 Acrobat 鎖檔時改用 `--on-locked suffix` 或關閉 PDF 再建置 |
 
 ## 設定檔 manual.config.json
 
@@ -37,7 +37,7 @@
 | `terms` | 用語表：`{"錯誤用語": "正確用語"}`；值為 `null` 表示禁用此詞 |
 | `figurePlan` | 圖表計畫檔路徑，空就略過相關檢查 |
 | `photoCredits` | 照片來源清單檔路徑，空就略過相關檢查 |
-| `annotations` | 標註框檔案的 glob（例如 `docs/ui-inventory/states/*.boxes.json`），用來檢查圖上標籤；空就略過 |
+| `annotations` | `capturing-journeys` 的 `manifest.json`（例如 `../ui-inventory/manifest.json`）或舊版標註檔 glob（`*.boxes.json`）；大小寫不敏感，空就略過 |
 
 相對路徑都相對於設定檔所在資料夾；值為 `null` 用預設值；未知的鍵只提醒、不報錯。
 
@@ -53,31 +53,33 @@
 
 偏好有三種給法，隨使用者方便：口頭說（Claude 記進對應檔）、直接改檔、或在 `style.md` 指定要遵守的 skill 或文件。
 
-## 三支腳本
+## 核心 CLI 指令（`wumanual`）
 
-都在專案根目錄執行；`--config` 預設是 `docs/manual/manual.config.json`。
+一律在專案根目錄執行；`--config` 預設是 `docs/manual/manual.config.json`（`scripts/*.py` 亦保留為相容備援）：
 
+```bash
+wumanual check [--config PATH] [--fix] [--json]
+wumanual build [--config PATH] [--style PATH] [--out DIR] [--chapters DIR] [--no-pdf] [--on-locked fail|suffix] [--suffix STR]
+wumanual blank [PDF] [--config PATH] [--style PATH] [--threshold PCT] [--gap-cm CM] [--dpi N] [--chapters DIR] [--verify] [--sample-dir DIR] [--json]
+wumanual version
 ```
-python <skill>/scripts/build_manual.py   [--config PATH] [--style PATH] [--out DIR] [--chapters DIR] [--no-pdf]
-python <skill>/scripts/check_manual.py   [--config PATH] [--fix]
-python <skill>/scripts/measure_blank.py  [PDF] [--config PATH] [--threshold PCT] [--gap-cm CM] [--json] [--chapters DIR]
-```
 
-- `--style PATH`：排版偏好檔，預設是設定檔同資料夾的 `manual.style.json`；沒有這個檔就用內建預設。鍵見 [format.md](format.md)。
+- `--style PATH`：排版偏好檔，預設為設定檔同資料夾的 `manual.style.json`；`build` 與 `blank` 皆會自動連動讀取（不再寫死邊界與每公分字數）。
 - `--out DIR`：輸出到別的資料夾（試做、比較時用），不動 `docs/manual/` 裡的正式檔。
-- `--no-pdf`：只產生 docx，略過 Word；沒有 Word 的環境，或只想快速看文字時用。
-- `--threshold`：空白比例門檻，預設 10%。
-- `--gap-cm`：頁面內部的空白段超過幾公分才算（例如圖被擠到下一頁，上方留下的空白）。
+- `--no-pdf`：不啟動 Word，純 Go 零依賴產生 DOCX（目錄頁碼為 `00`）。
+- `--on-locked suffix` / `--suffix STR`：當既有 DOCX/PDF 正被 Word 或 Acrobat 鎖定時，自動輸出帶後綴的副本（如 `<書名>-draft.docx`）不中斷迭代；預設 `fail`（exit code 2，絕不強制結束任何程式）。
+- `--verify`：`wumanual blank` 自動核對目錄頁碼與 PDF 實際章節起始頁是否一致，不符時回傳非零退出碼。
+- `--sample-dir DIR`：`wumanual blank` 一鍵匯出封面、目錄、含圖頁、最後一頁的高解析 PNG 供視覺驗收。
 
 ## 建置怎麼運作
 
-1. 讀 `chapters/NN-*.md`，依語法轉成 docx（所有段落是 Normal 樣式，格式見 [format.md](format.md)）。
-2. 第一階段：目錄頁碼先用占位數字，產生 docx。
-3. 用 Word 開啟，量測每章起始頁碼。
-4. 第二階段：把實測頁碼寫回目錄，重新產生 docx。
-5. 用 Word 匯出 PDF（內嵌字型）。
+1. 讀 `chapters/NN-*.md`，以純 Go OOXML 引擎轉成純文字外觀 `.docx`（所有段落是 Normal 樣式，格式見 [format.md](format.md)）。
+2. 第一階段：目錄頁碼先用占位數字 `00`，寫入自動清理的暫存資料夾。
+3. 啟動**單一** Microsoft Word COM 會話，量測每章起始頁碼（不關閉 Word）。
+4. 第二階段：Go 於數毫秒內把實測頁碼寫回目錄重新組裝正式 `.docx`。
+5. 同一個 Word 會話複驗頁碼一致後匯出內嵌字型 PDF，隨後乾淨關閉 Word。
 
-檔案被 Word 或 Acrobat 開著而無法覆寫時，腳本只回報並停止。請使用者關閉後再跑，不要強制結束程式。
+檔案被 Word 或 Acrobat 開著而無法覆寫時，預設回報並停止（附 SumatraPDF 與 `--on-locked suffix` 提示），絕不強制結束任何程式。
 
 ## 迭代：建置、檢查、量測
 

@@ -1,0 +1,69 @@
+title: "writing-manuals (wumanual) End-to-End Architecture"
+lang: en
+theme: clean
+legend: true
+phases:
+  - id: phase_prep
+    title: "Phase 1: Config & Static Lint"
+    subtitle: "Load layered configs and validate chapters, tables, and annotations"
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - id: load
+        type: step
+        label: "Load config, style, and chapters"
+        sub: "manual.config.json · manual.style.json · NN-*.md"
+      - id: check
+        type: step
+        label: "Validate syntax and annotations"
+        sub: "wumanual check --fix (manifest.json)"
+  - id: phase_build
+    title: "Phase 2: Pure-Go OOXML & Single Word COM"
+    subtitle: "Zero-dependency Go DOCX builder with single-session Windows Word bridge"
+    color: teal
+    nodes:
+      - id: ooxml
+        type: step
+        label: "Assemble plain-text OOXML DOCX"
+        sub: "Go stdlib · highlights & three-line tables"
+      - id: has_word
+        type: choice
+        label: "Windows + Word available?"
+        merge: true
+        branches:
+          - guard: "[No Word / --no-pdf]"
+            nodes:
+              - id: docx_only
+                type: step
+                label: "Emit standalone DOCX"
+                sub: "Cross-platform fallback · placeholder TOC 00"
+          - guard: "[Windows + Word]"
+            nodes:
+              - id: word_com
+                type: step
+                label: "Run single Word COM session"
+                sub: "Measure pages -> rebuild TOC -> export PDF"
+  - id: phase_verify
+    title: "Phase 3: Blank Measurement & Verification Loop"
+    subtitle: "Map overflow blank pages to chapter .md lines and verify TOC numbers"
+    color: amber
+    nodes:
+      - id: blank
+        type: step
+        label: "Measure blanks and verify TOC"
+        sub: "wumanual blank --verify (chapter line hint)"
+      - id: fill_loop
+        type: decision
+        label: "Any page > 10% blank?"
+        pass_guard: "[All <= 10%]"
+        branch_guard: "[Over threshold]"
+        goto: check
+        rail: left
+        rail_label: "Add explanatory prose & rebuild"
+      - id: deliver
+        type: step
+        label: "Deliver final DOCX and PDF"
+        sub: "Spot-check exported sample PNGs before handoff"
+      - type: end
+        id: end

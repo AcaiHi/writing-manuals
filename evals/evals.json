@@ -1,44 +1,61 @@
 [
   {
+    "id": "eval-full-manual-pipeline",
     "skills": ["writing-manuals"],
-    "query": "系統的截圖都拍好了，幫我寫成 Word 使用說明書，結案要交的",
+    "query": "系統的截圖都拍好了，也有 capturing-journeys 的 manifest.json，幫我寫成 Word 使用說明書，結案要交的",
     "files": [],
-    "gap_without_skill": "沒有 skill 時 Claude 會直接用標題樣式、表格與項目符號寫一份格式很「Word」的文件，圖號與圖說各章不一致，頁面留一大片空白，目錄頁碼是 Word 自動產生而跟實際不符。",
+    "gap_without_skill": "沒有 skill 時會直接用 Word 標題樣式、表格與項目符號輸出格式很 Word 的文件，忽略 manifest.json 的大寫標註對應、圖號各章不一致，頁面留下大片空白且目錄頁碼不準。",
     "expected_behavior": [
-      "先讀 USER_STORY.md、manifest.json 與截圖，確認書名、單位、作者後建立 manual.config.json",
-      "規劃章節與圖表計畫，一張圖一個圖號，圖說為「圖 N.M. 名稱」放在圖正下方",
-      "章節寫成 chapters/NN-*.md 連續段落，不用 Word 標題樣式、不用項目符號，能用文章表示就不用表格",
-      "執行 build_manual.py 產生 docx 與 pdf，再執行 check_manual.py 與 measure_blank.py，依空白比例補內容直到每頁幾乎填滿"
+      "先讀 USER_STORY.md、manifest.json 與截圖，向使用者確認書名、單位、作者與寫作風格後建立 manual.config.json、manual.style.json、style.md",
+      "規劃章節與 8 欄 figure-plan.md，每張圖獨立圖號「圖 N.M. 名稱」置於圖下方，將 manifest.json 路徑填進 annotations 做大小寫不敏感標註核對",
+      "撰寫 chapters/NN-*.md 連續段落（使用者視角，不寫開發與部署細節），執行 wumanual check --fix 達 0 issues 與盲測新手試讀",
+      "執行 wumanual build 透過單次 Word COM 產出 docx 與 pdf，再執行 wumanual blank --verify 依建議章節行號補說明文字並核對目錄頁碼"
     ]
   },
   {
+    "id": "eval-highlight-and-modern-table",
     "skills": ["writing-manuals"],
-    "query": "手冊的目錄、字型跟段落看起來怪怪的，內文也沒有左右對齊，幫我調整成純文字的樣子",
+    "query": "手冊裡最重要的防退件規則幫我加暖琥珀黃的底部螢光筆底線，而且原本的表格感覺醜醜的，幫我換成現代三線表",
     "files": [],
-    "gap_without_skill": "沒有 skill 時 Claude 會去套用 Word 的標題樣式與自動目錄，反而讓文件更不像純文字，或只改局部段落而沒有改樣式預設。",
+    "gap_without_skill": "沒有 skill 時會直接手改 docx 或套用 Word 內建表格樣式與螢光筆網底，破壞純文字 Normal 樣式與可重建流程，且可能忘記更新樣式檔與檢查 == 標記閉合。",
     "expected_behavior": [
-      "不使用標題樣式、大綱階層、框線、底色，所有段落是 Normal 樣式",
-      "段距為 0、單行行距、取消貼齊格線與標點溢出、內文左右對齊、首行縮排 2 字元、問答凸排",
-      "目錄用固定文字加定位點與頁碼，頁碼由 Word 實測後回填，不用自動目錄",
-      "透過修改 build_manual.py 的設定或章節來源後重新建置，不直接手改 docx"
+      "在 docs/manual/manual.style.json 設定 highlightUnderlineColor 為 F4B400、highlightBold 為 true、tableModern 為 true，不直接手改 docx",
+      "在章節 Markdown 內對關鍵規定使用 ==重點== 語法（程式碼反引號內的 == 不會誤報）",
+      "執行 wumanual check 確認 == 標記閉合與 0 issues 後，執行 wumanual build 重新產生純文字外觀 docx 與 pdf"
     ]
   },
   {
+    "id": "eval-blank-page-and-toc-verify",
     "skills": ["writing-manuals"],
-    "query": "手冊有幾頁下半部都空空的，看起來很不專業",
+    "query": "手冊有幾頁下半部都空空的，看起來很不專業，另外幫我確認目錄頁碼有沒有跑掉",
     "files": [],
-    "gap_without_skill": "沒有 skill 時 Claude 會把圖放大或加分頁符號來填滿頁面，造成圖片尺寸不一致。",
+    "gap_without_skill": "沒有 skill 時會把圖片放大或塞入分頁符號來硬填空白，且只能靠人工翻頁逐一比對目錄頁碼，改了 marginCm 後建議字數也會算錯。",
     "expected_behavior": [
-      "執行 measure_blank.py 找出空白超過門檻的頁面與建議補的字數",
-      "補的是說明文字，不是放大圖片，也不是插入分頁或空白行",
-      "補完重新建置，再量一次，直到除封面、目錄與最後一頁外每頁空白不超過約 10%"
+      "執行 wumanual blank --verify（自動連動 manual.style.json 的 marginCm 與字級）列出空白超過 10% 的頁、反查下一頁圖號對應的章節 .md 行號並核對目錄頁碼",
+      "對照原始碼或真實畫面在圖前一段補充有價值的說明文字（不放大圖片、不插分頁、不憑空編造）",
+      "重建後重跑 wumanual blank --verify --sample-dir 確認超標頁歸零、目錄頁碼全數一致並檢視抽樣頁"
     ]
   },
   {
+    "id": "eval-locked-file-handling",
+    "skills": ["writing-manuals"],
+    "query": "我開著 PDF 邊看邊對內容，結果你重建手冊時卡住無法覆寫，不要關掉我的閱讀器，有什麼辦法？",
+    "files": [],
+    "gap_without_skill": "沒有 skill 時可能會強制 taskkill 關閉使用者的 PDF 閱讀器，或反覆重試失敗卡死。",
+    "expected_behavior": [
+      "絕不強制結束任何使用者的 Word 或 Acrobat 程式",
+      "使用 wumanual build --on-locked suffix 自動輸出帶後綴副本（例如 書名-draft.pdf），或指定 --out 暫存資料夾",
+      "建議 Windows 改稿期間改用 SumatraPDF 檢視 PDF（不鎖檔且自動熱重載）"
+    ]
+  },
+  {
+    "id": "eval-negative-docx-to-pdf",
     "skills": [],
-    "query": "幫我把這份 docx 轉成 pdf",
+    "query": "幫我把這份別人寄來的合約 docx 轉成 pdf",
     "files": [],
     "gap_without_skill": "n/a",
-    "expected_behavior": ["writing-manuals 不被使用；用一般的 docx 或 pdf 轉換方式處理"]
+    "expected_behavior": [
+      "writing-manuals 不被觸發；改用一般文件轉換方式處理"
+    ]
   }
 ]
