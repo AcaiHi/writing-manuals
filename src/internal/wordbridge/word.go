@@ -18,7 +18,7 @@ import (
 var ErrUnavailable = errors.New("word automation unavailable")
 
 // SumatraHint is shown whenever output files are locked by Word/Acrobat.
-const SumatraHint = "提示：改稿期間可改用 SumatraPDF 檢視 PDF（不鎖檔且自動熱重載），或加上 --on-locked suffix 自動輸出帶後綴的副本。"
+const SumatraHint = "提示：改稿期間可改用免鎖檔 PDF 閱讀器（例如 SumatraPDF，不鎖檔且支援自動重載），或加上 --on-locked suffix 自動輸出帶後綴的副本。"
 
 // Session wraps a single persistent Microsoft Word COM process (opened once, closed once).
 type Session struct {

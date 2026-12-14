@@ -4,6 +4,17 @@
 
 ---
 
+## [2.0.2] - 2026-12-14
+
+接入 `AcaiHi/skill-ci` 衛生閘道並移除本機專屬路徑假設（#11）。
+
+### Changed
+- **接入 CI 衛生檢查**：於 `.github/workflows/ci.yml` 新增獨立 `hygiene` job，呼叫 `AcaiHi/skill-ci/.github/workflows/skill-hygiene.yml@v1`。
+- **純 `PATH` 命令契約**：改寫 `SKILL.md` 移除個人目錄與執行檔路徑變數探測樣板，直接透過 `PATH` 呼叫 `wumanual`；同步更新 `README.md` 與 `README.en.md` 為標準 `PATH`／`go install` 安裝指南。
+- **中立化鎖檔提示**：調整 `src/internal/wordbridge/word.go` 的 `SumatraHint` 為通用免鎖檔 PDF 閱讀器建議措辭。
+
+---
+
 ## [2.0.1] - 2026-12-11
 
 依據無記憶 Fresh Eval 實測回饋修補反引號內嵌等號與 `==重點==` 互動邊界，並補齊負觸發與文件殘留對齊（#9、#10）。
