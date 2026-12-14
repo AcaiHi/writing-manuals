@@ -123,22 +123,23 @@ wumanual version
 
 ## Installation
 
-### Option 1: Prebuilt Binary (Recommended — No Go or Python Required)
+### Option 1: Prebuilt Binary on `PATH` (Recommended — No Go or Python Required)
 
-1. Download the binary for your OS (Windows / macOS / Linux) from [GitHub Releases](https://github.com/AcaiHi/writing-manuals/releases) and place it in `bin/wumanual` (`bin/wumanual.exe` on Windows) inside the skill folder.
+1. Download the binary for your OS (Windows / macOS / Linux) from [GitHub Releases](https://github.com/AcaiHi/writing-manuals/releases), rename it to `wumanual` (`wumanual.exe` on Windows), and place it in a directory on your `PATH` (for example `~/.local/bin`, `/usr/local/bin`, or a Windows `bin` folder on `PATH`).
 2. Place this repository in your Agent Skills directory:
    - **Claude Code**: `~/.claude/skills/writing-manuals/`
    - **Antigravity / Generic**: `<workspace>/.agents/skills/writing-manuals/` or your global skills directory
-3. **Start a new session** and ask your Agent to write your user manual.
+3. Verify `wumanual version` runs directly, then **start a new session** and ask your Agent to write your user manual.
 
-### Option 2: Build from Source (Go 1.24+)
+### Option 2: Install from Source to `PATH` (Go 1.24+)
 
 ```bash
 git clone https://github.com/AcaiHi/writing-manuals.git ~/.claude/skills/writing-manuals
 cd ~/.claude/skills/writing-manuals/src
-go build -ldflags "-s -w" -o ../bin/wumanual .          # macOS / Linux
-go build -ldflags "-s -w" -o ../bin/wumanual.exe .      # Windows
+go install -ldflags "-s -w" .
 ```
+
+> Ensure `$GOPATH/bin` (typically `~/go/bin`) is on your `PATH`, or use `go build -ldflags "-s -w" -o <dir-on-PATH>/wumanual .`.
 
 > Platform note: `wumanual check` and `wumanual build --no-pdf` have **zero external dependencies**. Exact TOC page measurement and embedded-font PDF export require Windows + Microsoft Word (no Python or `pywin32` needed). `wumanual blank` uses PyMuPDF (`pip install pymupdf`) or Poppler (`pdftoppm`) for PDF rasterization. Legacy `scripts/*.py` remain available for compatibility.
 

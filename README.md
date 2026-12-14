@@ -123,22 +123,23 @@ wumanual version
 
 ## 安裝
 
-### 方式一：下載預編譯執行檔（推薦，免裝 Go 或 Python）
+### 方式一：下載預編譯執行檔並加入 `PATH`（推薦，免裝 Go 或 Python）
 
-1. 從 [GitHub Releases](https://github.com/AcaiHi/writing-manuals/releases) 下載對應平台執行檔（Windows / macOS / Linux），放進本 skill 的 `bin/` 資料夾並命名為 `wumanual`（Windows 為 `wumanual.exe`）。
+1. 從 [GitHub Releases](https://github.com/AcaiHi/writing-manuals/releases) 下載對應平台執行檔（Windows / macOS / Linux），重新命名為 `wumanual`（Windows 為 `wumanual.exe`）並放進系統 `PATH` 目錄（例如 `~/.local/bin`、`/usr/local/bin` 或 Windows 自訂 `bin` 目錄）。
 2. 將本倉庫放到你的 Agent Skills 目錄：
    - **Claude Code**：`~/.claude/skills/writing-manuals/`
    - **Antigravity / 通用**：`<workspace>/.agents/skills/writing-manuals/` 或全域 skills 目錄
-3. **開一個新的 session**，對 Agent 說「幫我寫使用手冊」即可開始。
+3. 確認 `wumanual version` 可直接執行，接著**開一個新的 session**，對 Agent 說「幫我寫使用手冊」即可開始。
 
-### 方式二：從原始碼編譯（需要 Go 1.24+）
+### 方式二：從原始碼安裝至 `PATH`（需要 Go 1.24+）
 
 ```bash
 git clone https://github.com/AcaiHi/writing-manuals.git ~/.claude/skills/writing-manuals
 cd ~/.claude/skills/writing-manuals/src
-go build -ldflags "-s -w" -o ../bin/wumanual .          # macOS / Linux
-go build -ldflags "-s -w" -o ../bin/wumanual.exe .      # Windows
+go install -ldflags "-s -w" .
 ```
+
+> 若 `$GOPATH/bin`（通常為 `~/go/bin`）已在系統 `PATH` 中，執行後即可於任意目錄直接呼叫 `wumanual`；亦可改用 `go build -ldflags "-s -w" -o <PATH目錄>/wumanual .`。
 
 > 跨平台與相依性備註：`wumanual check` 與 `wumanual build --no-pdf` **零外部依賴**。要量測真實目錄頁碼與匯出內嵌字型 PDF 需於 Windows 安裝 Microsoft Word（免裝 Python / `pywin32`）；`wumanual blank` 另需 PyMuPDF（`pip install pymupdf`）或 Poppler（`pdftoppm`）。原版 `scripts/*.py` 亦保留作相容參考。
 

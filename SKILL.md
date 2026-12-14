@@ -27,20 +27,15 @@ docs/manual/
 └─ <書名>.docx / .pdf        產出
 ```
 
-## 執行檔位置（勿用相對路徑 `bin/wumanual.exe`）
+## 執行指令（透過 `PATH` 呼叫 `wumanual`）
 
-所有指令**一律在專案根目錄執行**（預設設定檔為 `docs/manual/manual.config.json`），並使用完整路徑呼叫內建 Go 執行檔 `wumanual`：
+所有指令**一律在專案根目錄執行**（預設設定檔為 `docs/manual/manual.config.json`）。以下假設 `wumanual` 已安裝於 `PATH`；未安裝請見 README。
 
-- **PowerShell (Windows)**：`$WM = "$HOME\.agents-hub\skills\writing-manuals\bin\wumanual.exe"`（若未安裝 `.agents-hub`，改用 `"$HOME\.claude\skills\writing-manuals\bin\wumanual.exe"`）
-- **Bash / macOS / Linux**：`WM="$HOME/.claude/skills/writing-manuals/bin/wumanual"`
-
-若本機尚無編譯檔，於本技能 `src/` 目錄執行 `go build -ldflags "-s -w" -o ../bin/wumanual .`（Windows 為 `../bin/wumanual.exe`）。
-
-```powershell
-& $WM check                       # 檢查章節、圖號、用語、標註（支援 manifest.json）與格式
-& $WM build                       # 純 Go 組裝 DOCX；Windows 透過單次 Word COM 量測頁碼並匯出 PDF
-& $WM blank --verify              # 量測每頁空白、反查圖前 .md 行號，並自動核對目錄頁碼
-& $WM version                     # 查看 CLI 版本
+```bash
+wumanual check                       # 檢查章節、圖號、用語、標註（支援 manifest.json）與格式
+wumanual build                       # 純 Go 組裝 DOCX；Windows 透過單次 Word COM 量測頁碼並匯出 PDF
+wumanual blank --verify              # 量測每頁空白、反查圖前 .md 行號，並自動核對目錄頁碼
+wumanual version                     # 查看 CLI 版本
 ```
 
 - 跨平台（Linux / macOS / 無 Word 環境）：`wumanual check` 與 `wumanual build --no-pdf` **零外部依賴**即可執行。
